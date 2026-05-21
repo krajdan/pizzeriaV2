@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>BELLA VISTA KÖK | System & Admin</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #121212; color: white; margin: 0; padding: 20px; position: relative; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #cfa861; padding-bottom: 15px; margin-bottom: 20px; }
+        .nav-tab { padding: 15px 30px; background: #222; border: none; color: white; cursor: pointer; border-radius: 8px; font-weight: bold; margin-right: 10px; }
+        .nav-tab.active { background: #b22222; }
+        
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        
+        .order-card { background: white; color: black; padding: 25px; border-radius: 12px; margin-bottom: 15px; border-left: 15px solid #b22222; display: flex; justify-content: space-between; align-items: center; }
+        .order-card.manual { border-left-color: #cfa861; }
+        .ref-tag { background: #b22222; color: #fff; padding: 8px 18px; border-radius: 6px; font-weight: 900; font-size: 1.6rem; }
+        .ref-tag.manual { background: #cfa861; color: black; }
+        
+        .item-text { font-size: 1.8rem; font-weight: 900; color: #b22222; display: block; margin-top: 10px; }
+
+        .admin-form { background: #1a1a1a; padding: 25px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #333; }
+        input, select { background: #333; color: white; border: 1px solid #555; padding: 12px; border-radius: 6px; margin-right: 10px; box-sizing: border-box; }
+        .btn-add { background: #2e7d32; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: 800; }
+        .btn-delete { background: #b22222; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }
+        .btn-delete:hover { opacity: 1; }
+        
+        .btn-publish { background: #2e7d32; color: white; border: none; padding: 18px 35px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: 900; width: 100%; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(46,125,50,0.3); transition: background 0.2s; }
+        .btn-publish:hover { background: #1b5e20; }
+
+        .menu-edit-row { background: #1a1a1a; padding: 12px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #222; transition: all 0.3s ease; }
+        .menu-edit-row.draft-changed { border-color: #cfa861; background: #241e15; }
+
+        .clickable-price { background: #2a2a2a; color: #cfa861; font-weight: bold; padding: 6px 12px; border-radius: 4px; cursor: pointer; border: 1px dashed #555; display: inline-block; transition: background 0.2s; }
+        .clickable-price:hover { background: #cfa861; color: black; border-style: solid; }
+        
+        .inline-edit-input { width: 85px; text-align: center; background: #fff !important; color: #000 !important; font-weight: 800; font-size: 1.1rem; padding: 8px !important; margin: 0 !important; border-radius: 6px; border: 3px solid #b22222 !important; box-shadow: 0 0 15px rgba(178, 34, 34, 0.5); z-index: 10001; position: relative; }
+
+        #edit-lock-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 10000; pointer-events: auto; cursor: not-allowed; }
+
+        .cat-section { margin-bottom: 30px; background: #161616; padding: 15px; border-radius: 8px; }
+        .cat-title { color: #cfa861; border-bottom: 1px solid #333; padding-bottom: 5px; margin-top: 0; text-transform: uppercase; }
+        
+        #publish-success { display: none; background: #1b5e20; color: #fff; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body onload="init()">
+
+    <div id="edit-lock-overlay"></div>
+
+    <div class="header">
+        <div style="display:flex;">
+            <button class="nav-tab active" id="tab-orders" onclick="switchView(event, 'order-view')">ORDRAR (<span id="count-ui">0</span>)</button>
+            <button class="nav-tab" id="tab-menu" onclick="switchView(event, 'menu-view')">HANTERA MENY</button>
+        </div>
+        <div style="color: #cfa861; font-weight: 900; font-size: 1.2rem;">BELLA VISTA KÖKSSYSTEM</div>
+    </div>
+
+    <div id="order-view" class="view-section active">
+        <div class="admin-form">
+            <h3 style="margin-top:0; color:#cfa861;">NY MANUELL ORDER</h3>
+            <input type="text" id="man-name" placeholder="Kundnamn...">
+            <input type="text" id="man-items" placeholder="Beställning (t.ex. 2x Vesuvio)..." style="width: 300px;">
+            <button class="btn-add" onclick="addManualOrder()">LÄGG IN</button>
+        </div>
+        <div id="active-orders-list"></div>
+    </div>
+
+    <div id="menu-view" class="view-section">
+        <button class="btn-publish" onclick="publishMenuChanges()">Skicka ut ändringar & Highlighta i kundmeny ✨🚀</button>
+        <div id="publish-success">Ändringarna har skickats och kommer att lysa upp hos kunderna! 👍</div>
+
+        <div class="admin-form">
+            <h3 style="margin-top:0; color:#cfa861;">LÄGG TILL NY RÄTT I ARBETSKOPAN</h3>
+            <select id="new-item-cat">
+                <option value="pizzor">Klassiska Pizzor</option>
+                <option value="premium">Premium Pizzor</option>
+                <option value="grill">Grill & Kebab</option>
+                <option value="ala">A la Carte</option>
+                <option value="sallad">Sallader</option>
+            </select>
+            <input type="text" id="new-item-name" placeholder="Rättens namn..." style="width: 250px;">
+            <input type="text" id="new-item-desc" placeholder="Ingredienser..." style="width: 300px;">
+            <input type="number" id="new-item-price" placeholder="Pris" style="width: 80px;">
+            <button class="btn-add" onclick="addNewDish()">Lägg till i listan</button>
+        </div>
+
+        <p style="color: #aaa; font-size: 0.9rem; font-style: italic; margin-bottom: 15px;">💡 Klicka på en prislapp för att ändra. Sidan låces tills du klickar utanför eller trycker på Enter!</p>
+        <div id="menu-edit-list"></div>
+    </div>
+
+    <script>
+        // HÄR ÄR HELA DIN ORIGINALMENY TILLBAKA!
+        const defaultMenu = {
+            pizzor: [
+                {n:"1. Margherita", p:124, d:"Tomatsås, ost"}, {n:"2. Vesuvio", p:124, d:"Skinka"}, {n:"3. Funghi", p:124, d:"Champinjoner"},
+                {n:"4. Altonno", p:129, d:"Tonfisk"}, {n:"5. Capricciosa", p:129, d:"Skinka, champinjoner"}, {n:"6. Labussola", p:129, d:"Skinka, räkor"},
+                {n:"7. Hawaii", p:129, d:"Skinka, ananas"}, {n:"8. Marinara", p:129, d:"Räkor, musslor"}, {n:"9. Milano", p:129, d:"Lök, salami"},
+                {n:"10. Calzone", p:129, d:"Skinka (inbakad)"}, {n:"11. Mexicana", p:129, d:"Köttfärs, lök, paprika"}, {n:"12. Africano", p:129, d:"Skinka, ananas, banan, curry"},
+                {n:"13. Vegetarisk", p:139, d:"Champinjoner, paprika, oliver, lök, ananas"}, {n:"14. Italia", p:139, d:"Skinka, champinjoner, räkor"},
+                {n:"15. Quattro Stagioni", p:139, d:"Skinka, champ, räkor, musslor, oliver"}, {n:"16. Frutti di mare", p:139, d:"Tonfisk, räkor, musslor"},
+                {n:"17. Rhodos", p:139, d:"Vitost, färska tomater, oliver, lök"}, {n:"18. Athena", p:139, d:"Vitost, oliver, fefferoni, salami, lök"},
+                {n:"19. Chicken", p:139, d:"Kyckling, lök, paprika, bearnaise"}, {n:"20. Tropicana", p:139, d:"Kyckling, banan, ananas, curry"},
+                {n:"21. Hot pepper", p:139, d:"Skinka, lök, salami, jalapeño"}, {n:"22. Mafia", p:139, d:"Gyros, rödlök, paprika, bearnaise"},
+                {n:"23. Sicilia", p:139, d:"Gyros, rödlök, jalapeño, srirachasås"}, {n:"24. Zola", p:149, d:"Oxfilé, champinjoner, gorgonzola, bearnaise"},
+                {n:"25. Husets", p:149, d:"Oxfilé, jalapeño, rödlök, bearnaisesås"}, {n:"26. Jörgen", p:149, d:"Oxfilé, champinjoner, paprika, bearnaise"},
+                {n:"27. Acapulco", p:149, d:"Oxfilé, tacosås, jalapeño, vitlökssås"}, {n:"28. Poseidon", p:149, d:"Isbergsallad, rödlök, vitost, tomater, kebabsås"}
+            ],
+            premium: [
+                {n:"29. Bianco", p:159, d:"Champinjoner, grönkål, rödlök, tryffelkräm"}, {n:"30. Sorrento", p:159, d:"Kycklingfilé, pesto, körsbärstomater"},
+                {n:"31. Diavola", p:159, d:"Spianata salami, nduja, rödlök"}, {n:"32. Pepperoni", p:159, d:"Pepperoni, nduja, chiliflakes"},
+                {n:"33. Chèvre", p:159, d:"Prosciutto, chèvre, fikonmarmelad"}, {n:"34. Donna", p:159, d:"Prosciutto, mozzarella, balsamico"},
+                {n:"35. Calzone Special", p:159, d:"Inbakad skinka, toppas med prosciutto"}, {n:"36. La mare", p:159, d:"Handskalade räkor, musslor, chiliolja"},
+                {n:"37. Vivaldi", p:159, d:"Handskalade räkor, chiliaioli"}
+            ],
+            grill: [
+                {n:"Kebabrulle", p:134, d:""}, {n:"Kebabtallrik", p:139, d:"Sallad, lök, tomat, gurka, feferoni, sås"},
+                {n:"Istanbul Kebab", p:149, d:"Vitlöksbröd, picklad rödkål, pommes frites"}, {n:"Kebabpizza", p:149, d:"Sallad, lök, tomat, gurka, feferoni, sås"},
+                {n:"Kycklingtallrik", p:139, d:""}, {n:"Gyrostallrik", p:139, d:""}, {n:"Falafeltallrik", p:139, d:""}
+            ],
+            ala: [
+                {n:"Vitlöksbröd", p:64, d:"Med marinerade oliver"}, {n:"Haga fries", p:69, d:"Jalapeñomajo, parmesan"},
+                {n:"Smashburgare 200g", p:179, d:"Högrev/bringa, cheddarost, pommes"}, {n:"Salsiccia Pasta", p:179, d:"Rigatoni, tomatsås, vitlök, grädde"},
+                {n:"Schnitzel", p:198, d:"Panerad fläskytterfilé, Café de Parissmör"},
+                {n:"Plankstek Biff", p:265, d:"Mos, grönsaker, rödvinssås, bearnaise"}
+            ],
+            sallad: [
+                {n:"Kycklingsallad", p:129, d:"Majs, paprika, ananas"}, {n:"Tonfisksallad", p:129, d:"Tonfisk, rödlök, oliver"},
+                {n:"Räksallad", p:139, d:"Handskalade räkor, majs, champinjoner, ägg"}
+            ]
+        };
+
+        let workingMenu = {};
+        let originalLiveMenu = {}; 
+
+        function init() { 
+            // Om användaren har gammal data sparad (med bara 6 pizzor), skriver vi över den så hela menyn syns
+            if(!localStorage.getItem('bv_live_menu') || JSON.parse(localStorage.getItem('bv_live_menu')).pizzor.length < 10) {
+                localStorage.setItem('bv_live_menu', JSON.stringify(defaultMenu));
+            }
+            originalLiveMenu = JSON.parse(localStorage.getItem('bv_live_menu'));
+            workingMenu = JSON.parse(JSON.stringify(originalLiveMenu));
+            
+            setInterval(checkOrders, 2000); 
+            renderMenuAdmin(); 
+        }
+
+        function checkOrders() {
+            if(document.getElementById('edit-lock-overlay').style.display === 'block') return;
+
+            const ords = JSON.parse(localStorage.getItem('bv_orders') || '[]');
+            const list = document.getElementById('active-orders-list');
+            list.innerHTML = ords.slice().reverse().map((o, i) => `
+                <div class="order-card ${o.isManual ? 'manual' : ''}">
+                    <div>
+                        <span class="ref-tag ${o.isManual ? 'manual' : ''}">${o.ref}</span>
+                        <div style="font-size:1.8rem; font-weight:900;">${o.name}</div>
+                        <span class="item-text">${o.items}</span>
+                    </div>
+                    <button class="btn-add" style="background:#2e7d32; padding:20px;" onclick="done(${ords.length-1-i})">KLAR ✔</button>
+                </div>`).join('');
+            document.getElementById('count-ui').innerText = ords.length;
+        }
+
+        function done(idx) { 
+            let ords = JSON.parse(localStorage.getItem('bv_orders') || '[]'); 
+            ords.splice(idx, 1); 
+            localStorage.setItem('bv_orders', JSON.stringify(ords)); 
+            checkOrders(); 
+        }
+
+        function renderMenuAdmin() {
+            const list = document.getElementById('menu-edit-list'); 
+            list.innerHTML = "";
+            const catNames = {pizzor: "Klassiska Pizzor", premium: "Premium Pizzor", grill: "Grill & Kebab", ala: "A la Carte", sallad: "Sallader"};
+
+            Object.keys(workingMenu).forEach(cat => {
+                let catHtml = `<div class="cat-section"><h3 class="cat-title">${catNames[cat]}</h3>`;
+                workingMenu[cat].forEach((item, index) => {
+                    const origItem = originalLiveMenu[cat] ? originalLiveMenu[cat].find(o => o.n === item.n) : null;
+                    const isChanged = origItem && origItem.p !== item.p;
+                    const rowClass = isChanged ? 'menu-edit-row draft-changed' : 'menu-edit-row';
+
+                    catHtml += `
+                    <div class="${rowClass}" id="row-${cat}-${index}">
+                        <div>
+                            <strong>${item.n}</strong><br>
+                            <small style="color:#aaa;">${item.d || 'Ingen beskrivning'}</small>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:15px; position: relative;">
+                            <div id="price-container-${cat}-${index}">
+                                <span class="clickable-price" onclick="enableInlineEdit('${cat}', ${index}, ${item.p})">${item.p} kr</span>
+                            </div>
+                            <button class="btn-delete" onclick="deleteDish('${cat}', ${index})">Ta bort 🗑️</button>
+                        </div>
+                    </div>`;
+                });
+                catHtml += `</div>`;
+                list.innerHTML += catHtml;
+            });
+        }
+
+        function enableInlineEdit(cat, index, currentPrice) {
+            document.getElementById('edit-lock-overlay').style.display = 'block';
+            const container = document.getElementById(`price-container-${cat}-${index}`);
+            container.style.position = 'relative';
+            container.style.zIndex = '10001';
+
+            container.innerHTML = `
+                <input type="number" class="inline-edit-input" id="input-${cat}-${index}" value="${currentPrice}" 
+                    onblur="saveInlineEdit('${cat}', ${index})" 
+                    onkeydown="if(event.key==='Enter') this.blur()">
+            `;
+            const input = document.getElementById(`input-${cat}-${index}`);
+            input.focus();
+            input.select();
+        }
+
+        function saveInlineEdit(cat, index) {
+            const input = document.getElementById(`input-${cat}-${index}`);
+            if(!input) return; 
+
+            const newPrice = parseInt(input.value) || 0;
+            workingMenu[cat][index].p = newPrice;
+
+            const origItem = originalLiveMenu[cat] ? originalLiveMenu[cat].find(o => o.n === workingMenu[cat][index].n) : null;
+            const row = document.getElementById(`row-${cat}-${index}`);
+            
+            if (origItem && origItem.p !== newPrice) {
+                row.classList.add('draft-changed');
+            } else {
+                row.classList.remove('draft-changed');
+            }
+
+            document.getElementById('edit-lock-overlay').style.display = 'none';
+            const container = document.getElementById(`price-container-${cat}-${index}`);
+            container.style.zIndex = 'auto';
+            container.innerHTML = `<span class="clickable-price" onclick="enableInlineEdit('${cat}', ${index}, ${newPrice})">${newPrice} kr</span>`;
+        }
+
+        function addNewDish() {
+            const cat = document.getElementById('new-item-cat').value;
+            const name = document.getElementById('new-item-name').value;
+            const desc = document.getElementById('new-item-desc').value;
+            const price = parseInt(document.getElementById('new-item-price').value);
+
+            if(!name || !price) return alert("Du måste fylla i namn och pris!");
+
+            workingMenu[cat].push({ n: name, p: price, d: desc });
+
+            document.getElementById('new-item-name').value = "";
+            document.getElementById('new-item-desc').value = "";
+            document.getElementById('new-item-price').value = "";
+            renderMenuAdmin();
+        }
+
+        function deleteDish(cat, index) {
+            workingMenu[cat].splice(index, 1);
+            renderMenuAdmin();
+        }
+
+        function publishMenuChanges() {
+            let highlights = { updatedPrices: [], newItems: [] };
+
+            Object.keys(workingMenu).forEach(cat => {
+                workingMenu[cat].forEach(item => {
+                    const oldItem = originalLiveMenu[cat] ? originalLiveMenu[cat].find(o => o.n === item.n) : null;
+                    if (!oldItem) {
+                        highlights.newItems.push(item.n);
+                    } else if (oldItem.p !== item.p) {
+                        highlights.updatedPrices.push(item.n);
+                    }
+                });
+            });
+
+            localStorage.setItem('bv_live_menu', JSON.stringify(workingMenu));
+            localStorage.setItem('bv_menu_highlights', JSON.stringify(highlights));
+            localStorage.setItem('bv_menu_updated_signal', 'true');
+
+            originalLiveMenu = JSON.parse(JSON.stringify(workingMenu));
+            renderMenuAdmin();
+
+            const alertBox = document.getElementById('publish-success');
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+        }
+
+        function switchView(e, id) { 
+            if(document.getElementById('edit-lock-overlay').style.display === 'block') return;
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active')); 
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active')); 
+            document.getElementById(id).classList.add('active'); 
+            e.target.classList.add('active'); 
+        }
+    </script>
+</body>
+</html>

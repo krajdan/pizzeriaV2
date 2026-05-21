@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bella Vista | Beställ Online</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@700;900&display=swap');
+        
+        :root { 
+            --brand-black: #0f0f0f; 
+            --brand-red: #b22222; 
+            --brand-gold: #cfa861; 
+            --white: #ffffff; 
+            --bg-grey: #f8f9fa; 
+        }
+
+        html { overflow-y: scroll; scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background-color: var(--bg-grey); color: #333; -webkit-font-smoothing: antialiased; }
+        
+        #demo-tag { background: #ffcc00; color: black; padding: 10px; text-align: center; font-weight: 800; position: sticky; top: 0; z-index: 9999; border-bottom: 2px solid #000; }
+
+        #update-alert-banner { display: none; position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2e7d32; color: white; padding: 20px 40px; border-radius: 50px; font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 10000; font-size: 1.1rem; border: 2px solid white; text-align: center; animation: popUp 0.5s ease; }
+        @keyframes popUp { from { bottom: -100px; opacity: 0; } to { bottom: 30px; opacity: 1; } }
+
+        header { background-color: var(--brand-black); padding: 30px 20px; text-align: center; border-bottom: 5px solid var(--brand-gold); }
+        .logo-link { text-decoration: none; display: inline-block; }
+        .logo-box-header { border: 2px solid var(--white); background-color: var(--brand-black); padding: 15px 40px; }
+        .logo-main { font-family: 'Times New Roman', serif; font-weight: 900; text-transform: uppercase; font-size: 28px; letter-spacing: 6px; color: white; margin: 0; line-height: 1; }
+        .logo-sub { border-top: 1px solid var(--white); text-transform: uppercase; font-weight: 400; margin-top: 8px; padding-top: 5px; font-size: 10px; letter-spacing: 4px; color: white; display: block; }
+
+        .hero { height: 100vh; background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; }
+        .logo-box-large { border: 4px solid var(--white); background-color: var(--brand-black); padding: 30px 60px; text-align: center; }
+        .logo-main-large { font-family: 'Times New Roman', serif; font-weight: 900; text-transform: uppercase; font-size: clamp(32px, 8vw, 65px); letter-spacing: 10px; color: white; line-height: 1; }
+        .logo-sub-large { border-top: 2px solid var(--white); text-transform: uppercase; font-weight: 400; margin-top: 15px; padding-top: 10px; font-size: 16px; letter-spacing: 6px; color: white; display: block; }
+
+        .nav-sticky { position: sticky; top: 0; background: white; z-index: 1000; border-bottom: 1px solid #eee; display: flex; overflow-x: auto; justify-content: center; }
+        .tab-btn { background: none; border: none; font-weight: 700; color: #888; cursor: pointer; padding: 20px 15px; font-size: 0.8rem; text-transform: uppercase; white-space: nowrap; }
+        .tab-btn.active { color: var(--brand-black); border-bottom: 3px solid var(--brand-gold); }
+
+        .main-layout { display: flex; max-width: 1300px; margin: 40px auto; gap: 40px; padding: 0 20px 150px; align-items: flex-start; min-height: 1000px; }
+        .menu-content { flex: 2; min-height: 900px; } 
+        .cart-box { flex: 1; background: white; padding: 30px; border-radius: 12px; position: sticky; top: 80px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        .section-box { background: white; padding: 40px; border-radius: 12px; display: none; margin-bottom: 25px; }
+        .section-box.active { display: block; }
+        .cat-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; border-bottom: 3px solid var(--brand-gold); display: inline-block; margin-bottom: 30px; text-transform: uppercase; }
+        
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 18px 15px; border-bottom: 1px solid #f2f2f2; transition: all 1s ease; border-radius: 6px; }
+        .add-btn { background: var(--brand-black); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.5rem; font-weight: bold; }
+        .qty-badge { background: var(--brand-gold); color: black; padding: 2px 8px; border-radius: 4px; font-weight: 800; margin-right: 10px; }
+
+        .highlight-price { background: rgba(207, 168, 97, 0.15); border: 1px solid var(--brand-gold); animation: pulseGlow 1.5s infinite alternate; }
+        .highlight-new { background: rgba(178, 34, 34, 0.1); border: 1px solid var(--brand-red); animation: pulseGlowRed 1.5s infinite alternate; }
+        
+        .badge-update { font-size: 0.7rem; font-weight: 800; padding: 3px 6px; border-radius: 4px; margin-left: 8px; vertical-align: middle; text-transform: uppercase; }
+        .badge-price { background: var(--brand-gold); color: black; }
+        .badge-new { background: var(--brand-red); color: white; }
+
+        @keyframes pulseGlow { from { box-shadow: 0 0 5px rgba(207, 168, 97, 0.3); } to { box-shadow: 0 0 15px rgba(207, 168, 97, 0.7); } }
+        @keyframes pulseGlowRed { from { box-shadow: 0 0 5px rgba(178, 34, 34, 0.3); } to { box-shadow: 0 0 15px rgba(178, 34, 34, 0.7); } }
+        
+        .btn-send { width: 100%; background: var(--brand-red); color: white; border: none; padding: 20px; border-radius: 8px; font-weight: 800; cursor: pointer; text-transform: uppercase; margin-top: 20px; }
+        input { width: 100%; padding: 15px; margin-top: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+
+        .info-trigger { position: fixed; bottom: 20px; right: 20px; background: var(--brand-black); color: white; border: 2px solid var(--brand-gold); padding: 12px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; z-index: 99999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .info-panel { display: none; position: fixed; bottom: 80px; right: 20px; width: 320px; background: white; color: #333; padding: 20px; border-radius: 12px; border: 2px solid var(--brand-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 99999; }
+        .info-panel h4 { margin-top: 0; color: var(--brand-red); font-size: 1.1rem; }
+        .info-panel ol { padding-left: 20px; margin: 10px 0; font-size: 0.9rem; line-height: 1.4; }
+        .info-panel li { margin-bottom: 8px; }
+    </style>
+</head>
+<body onload="initMenu()">
+
+    <div id="demo-tag">⚠️ TESTVERSION: INGA LÖSENORD</div>
+
+    <button class="info-trigger" onclick="toggleInfoPanel()">ℹ️ Hur fungerar demot?</button>
+    <div class="info-panel" id="demo-info-panel">
+        <h4>Så här testar du systemet:</h4>
+        <ol>
+            <li>Öppna <b>köksvyn</b> i en ny flik genom att lägga till <code>/kok.html</code> i adressfältet längst upp.</li>
+            <li>Placera flikarna bredvid varandra på skärmen.</li>
+            <li>Gå till köket, klicka på ett pris för att ändra det, och klicka sedan på den stora gröna <b>Publicera-knappen</b>.</li>
+            <li>Titta på den här fliken – menyn kommer automatiskt att uppdateras och lysa upp!</li>
+            <li>Skicka en testorder härifrån så dyker den upp i köket i realtid.</li>
+        </ol>
+        <button style="width:100%; padding:8px; background:#eee; border:none; border-radius:4px; cursor:pointer; font-weight:bold;" onclick="toggleInfoPanel()">Stäng</button>
+    </div>
+
+    <div id="update-alert-banner">
+        📢 Menyn har uppdaterats av köket!<br><span style="font-size:0.9rem; font-weight:400;">Laddar in nya priser och rätter...</span>
+    </div>
+
+    <div id="landing">
+        <section class="hero">
+            <a href="javascript:void(0)" class="logo-link" onclick="location.reload()">
+                <div class="logo-box-large">
+                    <div class="logo-main-large">BELLA VISTA</div>
+                    <div class="logo-sub-large">Pizzeria & Restaurang</div>
+                </div>
+            </a>
+            <h2 style="font-weight: 300; margin-top: 20px;">Storgatan 12, Stadsholm</h2>
+            <button class="btn-send" style="width: auto; padding: 20px 60px;" onclick="startOrder()">BESTÄLL ONLINE</button>
+        </section>
+    </div>
+
+    <div id="menu-view" style="display: none;">
+        <header id="main-header">
+            <a href="javascript:void(0)" class="logo-link" onclick="location.reload()">
+                <div class="logo-box-header">
+                    <p class="logo-main">BELLA VISTA</p>
+                    <span class="logo-sub">Pizzeria & Restaurang</span>
+                </div>
+            </a>
+        </header>
+
+        <nav class="nav-sticky" id="top-nav">
+            <button class="tab-btn active" onclick="showTab(event, 'sec-pizzor')">Pizzor</button>
+            <button class="tab-btn" onclick="showTab(event, 'sec-premium')">Premium</button>
+            <button class="tab-btn" onclick="showTab(event, 'sec-grill')">Grill & Kebab</button>
+            <button class="tab-btn" onclick="showTab(event, 'sec-alacarte')">A la Carte</button>
+            <button class="tab-btn" onclick="showTab(event, 'sec-sallad')">Sallader</button>
+            <button class="tab-btn" onclick="showTab(event, 'sec-hitta')">Hitta hit</button>
+        </nav>
+
+        <div class="main-layout">
+            <div class="menu-content" id="menu-sections">
+                <div id="sec-pizzor" class="section-box active"><h2 class="cat-title">Klassiska Pizzor</h2><div id="pizzor-list"></div></div>
+                <div id="sec-premium" class="section-box"><h2 class="cat-title">Premium Pizzor</h2><div id="premium-list"></div></div>
+                <div id="sec-grill" class="section-box"><h2 class="cat-title">Grill & Kebab</h2><div id="grill-list"></div></div>
+                <div id="sec-alacarte" class="section-box"><h2 class="cat-title">A la Carte</h2><div id="ala-list"></div></div>
+                <div id="sec-sallad" class="section-box"><h2 class="cat-title">Sallader</h2><div id="sallad-list"></div></div>
+                <div id="sec-hitta" class="section-box">
+                    <h2 class="cat-title">Hitta hit</h2>
+                    <p><b>Adress:</b> Storgatan 12, 123 45 Stadsholm</p>
+                    <p><b>Telefon:</b> 012-34 56 78</p>
+                    <div style="width:100%; height:450px; background:#eee; border-radius:12px; display:flex; justify-content:center; align-items:center; color:#666; font-weight:bold;">
+                        [ Karta i demoläge ]
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cart-box">
+                <h3 style="margin-top: 0;">VARUKORG</h3>
+                <div id="cart-list">Varukorgen är tom</div>
+                <div style="font-weight: 800; font-size: 1.5rem; border-top: 2px solid #000; margin-top: 20px; padding-top: 10px; display: flex; justify-content: space-between;">
+                    <span>TOTALT:</span><span id="total">0:-</span>
+                </div>
+                <input type="text" id="name" placeholder="Ditt namn...">
+                <input type="tel" id="phone" placeholder="Mobilnummer...">
+                <button class="btn-send" onclick="submitOrder()">SKICKA BESTÄLLNING</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hela originalmenyn sparad som reserv/standard
+        const fallbackMenu = {
+            pizzor: [
+                {n:"1. Margherita", p:124, d:"Tomatsås, ost"}, {n:"2. Vesuvio", p:124, d:"Skinka"}, {n:"3. Funghi", p:124, d:"Champinjoner"},
+                {n:"4. Altonno", p:129, d:"Tonfisk"}, {n:"5. Capricciosa", p:129, d:"Skinka, champinjoner"}, {n:"6. Labussola", p:129, d:"Skinka, räkor"},
+                {n:"7. Hawaii", p:129, d:"Skinka, ananas"}, {n:"8. Marinara", p:129, d:"Räkor, musslor"}, {n:"9. Milano", p:129, d:"Lök, salami"},
+                {n:"10. Calzone", p:129, d:"Skinka (inbakad)"}, {n:"11. Mexicana", p:129, d:"Köttfärs, lök, paprika"}, {n:"12. Africano", p:129, d:"Skinka, ananas, banan, curry"},
+                {n:"13. Vegetarisk", p:139, d:"Champinjoner, paprika, oliver, lök, ananas"}, {n:"14. Italia", p:139, d:"Skinka, champinjoner, räkor"},
+                {n:"15. Quattro Stagioni", p:139, d:"Skinka, champ, räkor, musslor, oliver"}, {n:"16. Frutti di mare", p:139, d:"Tonfisk, räkor, musslor"},
+                {n:"17. Rhodos", p:139, d:"Vitost, färska tomater, oliver, lök"}, {n:"18. Athena", p:139, d:"Vitost, oliver, fefferoni, salami, lök"},
+                {n:"19. Chicken", p:139, d:"Kyckling, lök, paprika, bearnaise"}, {n:"20. Tropicana", p:139, d:"Kyckling, banan, ananas, curry"},
+                {n:"21. Hot pepper", p:139, d:"Skinka, lök, salami, jalapeño"}, {n:"22. Mafia", p:139, d:"Gyros, rödlök, paprika, bearnaise"},
+                {n:"23. Sicilia", p:139, d:"Gyros, rödlök, jalapeño, srirachasås"}, {n:"24. Zola", p:149, d:"Oxfilé, champinjoner, gorgonzola, bearnaise"},
+                {n:"25. Husets", p:149, d:"Oxfilé, jalapeño, rödlök, bearnaisesås"}, {n:"26. Jörgen", p:149, d:"Oxfilé, champinjoner, paprika, bearnaise"},
+                {n:"27. Acapulco", p:149, d:"Oxfilé, tacosås, jalapeño, vitlökssås"}, {n:"28. Poseidon", p:149, d:"Isbergsallad, rödlök, vitost, tomater, kebabsås"}
+            ],
+            premium: [
+                {n:"29. Bianco", p:159, d:"Champinjoner, grönkål, rödlök, tryffelkräm"}, {n:"30. Sorrento", p:159, d:"Kycklingfilé, pesto, körsbärstomater"},
+                {n:"31. Diavola", p:159, d:"Spianata salami, nduja, rödlök"}, {n:"32. Pepperoni", p:159, d:"Pepperoni, nduja, chiliflakes"},
+                {n:"33. Chèvre", p:159, d:"Prosciutto, chèvre, fikonmarmelad"}, {n:"34. Donna", p:159, d:"Prosciutto, mozzarella, balsamico"},
+                {n:"35. Calzone Special", p:159, d:"Inbakad skinka, toppas med prosciutto"}, {n:"36. La mare", p:159, d:"Handskalade räkor, musslor, chiliolja"},
+                {n:"37. Vivaldi", p:159, d:"Handskalade räkor, chiliaioli"}
+            ],
+            grill: [
+                {n:"Kebabrulle", p:134, d:""}, {n:"Kebabtallrik", p:139, d:"Sallad, lök, tomat, gurka, feferoni, sås"},
+                {n:"Istanbul Kebab", p:149, d:"Vitlöksbröd, picklad rödkål, pommes frites"}, {n:"Kebabpizza", p:149, d:"Sallad, lök, tomat, gurka, feferoni, sås"},
+                {n:"Kycklingtallrik", p:139, d:""}, {n:"Gyrostallrik", p:139, d:""}, {n:"Falafeltallrik", p:139, d:""}
+            ],
+            ala: [
+                {n:"Vitlöksbröd", p:64, d:"Med marinerade oliver"}, {n:"Haga fries", p:69, d:"Jalapeñomajo, parmesan"},
+                {n:"Smashburgare 200g", p:179, d:"Högrev/bringa, cheddarost, pommes"}, {n:"Salsiccia Pasta", p:179, d:"Rigatoni, tomatsås, vitlök, grädde"},
+                {n:"Schnitzel", p:198, d:"Panerad fläskytterfilé, Café de Parissmör"},
+                {n:"Plankstek Biff", p:265, d:"Mos, grönsaker, rödvinssås, bearnaise"}
+            ],
+            sallad: [
+                {n:"Kycklingsallad", p:129, d:"Majs, paprika, ananas"}, {n:"Tonfisksallad", p:129, d:"Tonfisk, rödlök, oliver"},
+                {n:"Räksallad", p:139, d:"Handskalade räkor, majs, champinjoner, ägg"}
+            ]
+        };
+
+        let currentMenu = {};
+        let highlights = { updatedPrices: [], newItems: [] };
+
+        // KONTROLLERAR OCH SÄKRAR ATT HELA MENYN FINNS SPARAD
+        function initMenu() {
+            const saved = localStorage.getItem('bv_live_menu');
+            // Om minnet saknas, eller har kvar det gamla korta testläget (färre än 10 pizzor) -> Tvinga återställning
+            if(!saved || JSON.parse(saved).pizzor.length < 10) {
+                localStorage.setItem('bv_live_menu', JSON.stringify(fallbackMenu));
+            }
+            setInterval(listenForUpdates, 2000);
+        }
+
+        function toggleInfoPanel() {
+            const panel = document.getElementById('demo-info-panel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function listenForUpdates() {
+            if (localStorage.getItem('bv_menu_updated_signal') === 'true') {
+                localStorage.removeItem('bv_menu_updated_signal');
+                document.getElementById('update-alert-banner').style.display = 'block';
+                setTimeout(() => { location.reload(); }, 3000);
+            }
+        }
+
+        function startOrder() { 
+            document.getElementById('landing').style.display = 'none'; 
+            document.getElementById('menu-view').style.display = 'block'; 
+            
+            // Hämta nu den garanterat uppdaterade datan
+            currentMenu = JSON.parse(localStorage.getItem('bv_live_menu')) || fallbackMenu;
+            highlights = JSON.parse(localStorage.getItem('bv_menu_highlights')) || { updatedPrices: [], newItems: [] };
+            
+            render(); 
+
+            setTimeout(() => {
+                document.querySelectorAll('.item-row').forEach(row => {
+                    row.classList.remove('highlight-price', 'highlight-new');
+                });
+                document.querySelectorAll('.badge-update').forEach(b => b.remove());
+                localStorage.removeItem('bv_menu_highlights');
+            }, 8000);
+        }
+
+        function showTab(e, id) {
+            document.querySelectorAll('.section-box').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            e.currentTarget.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function render() {
+            const fill = (id, list) => {
+                const container = document.getElementById(id);
+                if(!list || list.length === 0) {
+                    container.innerHTML = "<p style='color:#999;'>Inga rätter tillgängliga just nu.</p>";
+                    return;
+                }
+                container.innerHTML = list.map(i => {
+                    let rowClass = "item-row";
+                    let badge = "";
+                    
+                    if (highlights.updatedPrices && highlights.updatedPrices.includes(i.n)) {
+                        rowClass += " highlight-price";
+                        badge = `<span class="badge-update badge-price">Nytt Pris!</span>`;
+                    } else if (highlights.newItems && highlights.newItems.includes(i.n)) {
+                        rowClass += " highlight-new";
+                        badge = `<span class="badge-update badge-new">Nyhet!</span>`;
+                    }
+
+                    return `
+                    <div class="${rowClass}">
+                        <div><strong>${i.n}</strong>${badge}<br><small style="color:#666">${i.d || ''}</small></div>
+                        <div style="display:flex; align-items:center;">
+                            <span style="font-weight:bold; color:var(--brand-gold); margin-right:15px;">${i.p}:-</span>
+                            <button class="add-btn" onclick="add('${i.n}', ${i.p})">+</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+            
+            fill('pizzor-list', currentMenu.pizzor); 
+            fill('premium-list', currentMenu.premium); 
+            fill('grill-list', currentMenu.grill); 
+            fill('ala-list', currentMenu.ala); 
+            fill('sallad-list', currentMenu.sallad);
+        }
+
+        let cart = [];
+        function add(n, p) { const item = cart.find(i => i.n === n); item ? item.q++ : cart.push({n, p, q: 1}); update(); }
+        function update() {
+            const el = document.getElementById('cart-list');
+            if(cart.length === 0) { el.innerHTML = "Varukorgen är tom"; document.getElementById('total').innerText = "0:-"; return; }
+            el.innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:center;"><span><span class="qty-badge">${i.q}x</span>${i.n}</span><b>${i.p*i.q}:-</b></div>`).join('');
+            document.getElementById('total').innerText = cart.reduce((s, i) => s + (i.p*i.q), 0) + ':-';
+        }
+
+        function submitOrder() {
+            const n = document.getElementById('name').value; const p = document.getElementById('phone').value;
+            if(!n || !p || !cart.length) return alert("Fyll i uppgifter!");
+            const orders = JSON.parse(localStorage.getItem('bv_orders') || '[]');
+            const ref = (orders.length + 1).toString().padStart(4, '0');
+            const items = cart.map(i => `${i.q}x ${i.n}`).join(", ");
+            orders.push({ ref, name: n, phone: p, items, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('bv_orders', JSON.stringify(orders));
+            alert("Order #" + ref + " skickad!"); cart = []; update();
+        }
+    </script>
+</body>
+</html>
