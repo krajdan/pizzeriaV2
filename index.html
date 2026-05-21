@@ -63,11 +63,13 @@
         .btn-send { width: 100%; background: var(--brand-red); color: white; border: none; padding: 20px; border-radius: 8px; font-weight: 800; cursor: pointer; text-transform: uppercase; margin-top: 20px; }
         input { width: 100%; padding: 15px; margin-top: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
 
+        /* INSTRUKTIONSPANELEN */
         .info-trigger { position: fixed; bottom: 20px; right: 20px; background: var(--brand-black); color: white; border: 2px solid var(--brand-gold); padding: 12px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; z-index: 99999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .info-panel { display: none; position: fixed; bottom: 80px; right: 20px; width: 320px; background: white; color: #333; padding: 20px; border-radius: 12px; border: 2px solid var(--brand-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 99999; }
-        .info-panel h4 { margin-top: 0; color: var(--brand-red); font-size: 1.1rem; }
-        .info-panel ol { padding-left: 20px; margin: 10px 0; font-size: 0.9rem; line-height: 1.4; }
-        .info-panel li { margin-bottom: 8px; }
+        .info-panel { display: none; position: fixed; bottom: 80px; right: 20px; width: 340px; background: white; color: #333; padding: 22px; border-radius: 12px; border: 2px solid var(--brand-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 99999; }
+        .info-panel h4 { margin-top: 0; color: var(--brand-black); font-size: 1.1rem; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        .info-panel h5 { margin: 12px 0 5px; color: var(--brand-red); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-panel ol { padding-left: 20px; margin: 5px 0; font-size: 0.88rem; line-height: 1.4; color: #444; }
+        .info-panel li { margin-bottom: 6px; }
     </style>
 </head>
 <body onload="initMenu()">
@@ -76,15 +78,24 @@
 
     <button class="info-trigger" onclick="toggleInfoPanel()">ℹ️ Hur fungerar demot?</button>
     <div class="info-panel" id="demo-info-panel">
-        <h4>Så här testar du systemet:</h4>
+        <h4>Demo-guide & Teststeg</h4>
+        
+        <h5>1. Testa att beställa rätter</h5>
         <ol>
-            <li>Öppna <b>köksvyn</b> i en ny flik genom att lägga till <code>/kok.html</code> i adressfältet längst upp.</li>
-            <li>Placera flikarna bredvid varandra på skärmen.</li>
-            <li>Gå till köket, klicka på ett pris för att ändra det, och klicka sedan på den stora gröna <b>Publicera-knappen</b>.</li>
-            <li>Titta på den här fliken – menyn kommer automatiskt att uppdateras och lysa upp!</li>
-            <li>Skicka en testorder härifrån så dyker den upp i köket i realtid.</li>
+            <li>Klicka på den stora röda knappen <b>BESTÄLL ONLINE</b> här på startsidan.</li>
+            <li>Välj valfri flik (t.ex. Premium) och klicka på <b>+ knappen</b> på några rätter för att lägga till dem i varukorgen.</li>
+            <li>Fyll i valfritt namn och mobilnummer i fälten under varukorgen och klicka på <b>SKICKA BESTÄLLNING</b>.</li>
         </ol>
-        <button style="width:100%; padding:8px; background:#eee; border:none; border-radius:4px; cursor:pointer; font-weight:bold;" onclick="toggleInfoPanel()">Stäng</button>
+
+        <h5>2. Koppla ihop med köket</h5>
+        <ol>
+            <li>Öppna <b>köksvyn</b> i en ny flik bredvid denna genom att lägga till <code>/kok.html</code> i adressfältet längst upp.</li>
+            <li>Du kommer se att ordern du nyss skickade ligger överst i listan i realtid!</li>
+            <li>Gå till fliken <i>Hantera Meny</i> i köket, klicka direkt på ett pris för att ändra det, och klicka sedan på den stora gröna <b>Publicera-knappen</b>.</li>
+            <li>Gå tillbaka till den här fliken – menyn uppdateras automatiskt och det nya priset kommer att lysa upp!</li>
+        </ol>
+        
+        <button style="width:100%; padding:10px; background:#0f0f0f; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-top:10px;" onclick="toggleInfoPanel()">Stäng guiden</button>
     </div>
 
     <div id="update-alert-banner">
@@ -154,7 +165,6 @@
     </div>
 
     <script>
-        // Hela originalmenyn sparad som reserv/standard
         const fallbackMenu = {
             pizzor: [
                 {n:"1. Margherita", p:124, d:"Tomatsås, ost"}, {n:"2. Vesuvio", p:124, d:"Skinka"}, {n:"3. Funghi", p:124, d:"Champinjoner"},
@@ -197,10 +207,8 @@
         let currentMenu = {};
         let highlights = { updatedPrices: [], newItems: [] };
 
-        // KONTROLLERAR OCH SÄKRAR ATT HELA MENYN FINNS SPARAD
         function initMenu() {
             const saved = localStorage.getItem('bv_live_menu');
-            // Om minnet saknas, eller har kvar det gamla korta testläget (färre än 10 pizzor) -> Tvinga återställning
             if(!saved || JSON.parse(saved).pizzor.length < 10) {
                 localStorage.setItem('bv_live_menu', JSON.stringify(fallbackMenu));
             }
@@ -224,7 +232,6 @@
             document.getElementById('landing').style.display = 'none'; 
             document.getElementById('menu-view').style.display = 'block'; 
             
-            // Hämta nu den garanterat uppdaterade datan
             currentMenu = JSON.parse(localStorage.getItem('bv_live_menu')) || fallbackMenu;
             highlights = JSON.parse(localStorage.getItem('bv_menu_highlights')) || { updatedPrices: [], newItems: [] };
             
